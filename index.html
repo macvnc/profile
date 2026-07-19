@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guitar Triad Trainer</title>
+  <meta name="description" content="Practice CAGED guitar triads across the fretboard with progression drills and a chord explorer." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">🎸</span>
+      <div>
+        <h1>Guitar Triad Trainer</h1>
+        <p class="tagline">CAGED triad drills across the neck — progressions &amp; chord explorer</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="trainer" role="tab">Trainer</button>
+      <button class="tab" data-tab="explorer" role="tab">Explorer</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Fretboard -->
+    <section class="board-wrap">
+      <div class="board-head">
+        <div id="chordTitle" class="chord-title">—</div>
+        <div class="legend">
+          <span class="chip role-r"><i></i>Root</span>
+          <span class="chip role-3"><i></i>3rd</span>
+          <span class="chip role-5"><i></i>5th</span>
+        </div>
+      </div>
+      <div class="board-scroll">
+        <svg id="fretboard" viewBox="0 0 960 260" preserveAspectRatio="xMinYMid meet" aria-label="Guitar fretboard"></svg>
+      </div>
+      <div id="shapeInfo" class="shape-info"></div>
+    </section>
+
+    <!-- Trainer panel -->
+    <section id="panel-trainer" class="panel">
+      <div class="progression" id="progStrip"></div>
+
+      <div class="transport">
+        <button id="btnPrev" class="tbtn" title="Previous chord">⏮</button>
+        <button id="btnPlay" class="tbtn tbtn-primary" title="Play / pause">▶</button>
+        <button id="btnNext" class="tbtn" title="Next chord">⏭</button>
+        <button id="btnStrum" class="tbtn" title="Hear this triad">🔊</button>
+      </div>
+
+      <div class="controls-grid">
+        <label>Progression
+          <select id="selProg"></select>
+        </label>
+        <label>Key
+          <select id="selKey"></select>
+        </label>
+        <label>Tempo <span id="bpmVal" class="mono">90</span> BPM
+          <input id="bpm" type="range" min="40" max="200" value="90" />
+        </label>
+        <label>Beats / chord
+          <select id="selBeats">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <label>String set
+          <select id="selSet">
+            <option value="auto">Auto (stay close)</option>
+          </select>
+        </label>
+        <label>Inversion
+          <select id="selInv">
+            <option value="auto">Auto (nearest)</option>
+            <option value="0">Root position</option>
+            <option value="1">1st inversion</option>
+            <option value="2">2nd inversion</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="switch"><input type="checkbox" id="chkMetro" /> Metronome</label>
+        <label class="switch"><input type="checkbox" id="chkArp" checked /> Arpeggiate</label>
+        <label class="switch"><input type="checkbox" id="chkLabels" checked /> Note names</label>
+      </div>
+    </section>
+
+    <!-- Explorer panel -->
+    <section id="panel-explorer" class="panel is-hidden">
+      <div class="controls-grid">
+        <label>Root
+          <select id="expRoot"></select>
+        </label>
+        <label>Quality
+          <select id="expQuality">
+            <option value="maj">Major</option>
+            <option value="min">Minor</option>
+            <option value="dim">Diminished</option>
+            <option value="aug">Augmented</option>
+          </select>
+        </label>
+        <label>String set
+          <select id="expSet"><option value="all">All sets</option></select>
+        </label>
+        <label>Inversion
+          <select id="expInv">
+            <option value="all">All inversions</option>
+            <option value="0">Root position</option>
+            <option value="1">1st inversion</option>
+            <option value="2">2nd inversion</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Every triad shape for this chord is drawn on the neck. Tap a card to spotlight one shape and hear it.</p>
+      <div id="shapeList" class="shape-list"></div>
+    </section>
+
+    <!-- Shared settings -->
+    <section class="panel settings">
+      <h2>Fretboard settings</h2>
+      <div class="controls-grid">
+        <label>Capo
+          <select id="selCapo"></select>
+        </label>
+        <label>Practice window: fret <span id="winStartVal" class="mono">0</span>
+          <input id="winStart" type="range" min="0" max="12" value="0" />
+        </label>
+        <label>Window width <span id="winLenVal" class="mono">15</span> frets
+          <input id="winLen" type="range" min="3" max="15" value="15" />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Standard tuning · triads = root · 3rd · 5th on three adjacent strings.</span>
+  </footer>
+
+  <script src="js/theory.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
