@@ -15,8 +15,8 @@
   // Keys that are conventionally spelled with flats.
   var FLAT_KEYS = { "F": 1, "Bb": 1, "Eb": 1, "Ab": 1, "Db": 1, "Gb": 1, "Dm": 1, "Gm": 1, "Cm": 1, "Fm": 1, "Bbm": 1 };
 
-  // Strings from top of a TAB-style diagram (high E) to bottom (low E).
-  // `open` is the MIDI pitch of the open string.
+  // Strings from top of a TAB-style diagram (high string) to bottom (low string).
+  // `open` is the MIDI pitch of the open string. Mutated by setTuning().
   var STRINGS = [
     { label: "e", open: 64 }, // 1 high E
     { label: "B", open: 59 }, // 2
@@ -25,6 +25,21 @@
     { label: "A", open: 45 }, // 5
     { label: "E", open: 40 }  // 6 low E
   ];
+
+  // Open-string MIDI pitches, high string first. Labels are derived from pitch.
+  var TUNINGS = [
+    { id: "standard",  name: "Standard  (E A D G B E)", opens: [64, 59, 55, 50, 45, 40], labels: ["e", "B", "G", "D", "A", "E"] },
+    { id: "drop_d",    name: "Drop D  (D A D G B E)",   opens: [64, 59, 55, 50, 45, 38], labels: ["e", "B", "G", "D", "A", "D"] },
+    { id: "half_down", name: "Half-step down  (E♭ …)",  opens: [63, 58, 54, 49, 44, 39], labels: ["e♭", "B♭", "G♭", "D♭", "A♭", "E♭"] },
+    { id: "dadgad",    name: "DADGAD",                  opens: [62, 57, 55, 50, 45, 38], labels: ["d", "A", "G", "D", "A", "D"] },
+    { id: "open_g",    name: "Open G  (D G D G B D)",   opens: [62, 59, 55, 50, 43, 38], labels: ["d", "B", "G", "D", "G", "D"] }
+  ];
+
+  function setTuning(id) {
+    var t = TUNINGS.filter(function (x) { return x.id === id; })[0] || TUNINGS[0];
+    for (var i = 0; i < 6; i++) { STRINGS[i].open = t.opens[i]; STRINGS[i].label = t.labels[i]; }
+    return t;
+  }
 
   // Adjacent 3-string sets, referenced by index into STRINGS (0 = high e).
   var STRING_SETS = [
@@ -291,6 +306,8 @@
 
   global.Theory = {
     STRINGS: STRINGS,
+    TUNINGS: TUNINGS,
+    setTuning: setTuning,
     STRING_SETS: STRING_SETS,
     QUALITIES: QUALITIES,
     INVERSIONS: INVERSIONS,

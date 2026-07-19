@@ -4,9 +4,10 @@ A self-contained web app for practicing **CAGED guitar triads** all over the
 fretboard. It turns chord progressions into repeatable triad drills and lets you
 map any single chord across the neck — a web clone of the
 [Guitar Triad Trainer](https://guitartriadtrainer.com/) iOS app, matching its
-warm editorial look and its Practice / Explore / Custom flow.
+warm editorial look and its Practice / Explore / Custom flow, plus a Quiz.
 
-No build step, no dependencies, no account. Just open `index.html`.
+No build step, no dependencies, no account, works offline. Just open
+`index.html`.
 
 ![Practice](screenshots/trainer.png)
 
@@ -42,14 +43,29 @@ see and grab them in real time.
 
 ![Explore](screenshots/explorer.png)
 
+- **Show next shape** overlays a dashed "ghost" of the upcoming chord's triad
+  with a connector arc, so you can see the move before you make it.
+
 ### Custom tab
 - **Make any loop a workout** — build your own progression from numbered chord
   slots, tapping chords from the key's **diatonic palette** (I ii iii IV V vi
   vii°). Hit **Practice this loop** to drill it in the Practice tab.
+- **Save loops** locally and reload them any time (stored in your browser).
 
 ![Custom](screenshots/custom.png)
 
+### Quiz tab
+- **Name that triad** — a random shape is drawn with no labels and played; pick
+  the right chord from four choices. Flip on **Ask the inversion instead** to
+  drill root / 1st / 2nd recognition. Tracks **streak, best streak and
+  accuracy** (best streak is saved).
+
+![Quiz](screenshots/quiz.png)
+
 ### Settings (all tabs)
+- **Tuning** — Standard, Drop D, Half-step down, DADGAD, Open G. The voicing
+  finder re-derives every shape for the chosen tuning.
+- **Left-handed** — mirrors the whole fretboard.
 - **Transpose** to any key.
 - **Capo** — restricts shapes to at/above the capo, drawn as a bar on the neck.
 - **Practice window** — pick a fret start + width to focus your study; frets
@@ -57,6 +73,15 @@ see and grab them in real time.
 - **String set** (1–2–3 · 2–3–4 · 3–4–5 · 4–5–6) and **inversion**
   (root / 1st / 2nd, or auto).
 - Toggle **note names ↔ interval labels** (R / 3 / 5).
+- 🔗 **Share link** — copies a URL that encodes the current loop, key, tuning
+  and settings so you can bookmark or send a drill.
+- All settings and saved loops **persist** across visits (localStorage).
+
+## Install / offline
+
+The app ships a web manifest and a service worker, so it's an installable PWA:
+add it to your home screen / desktop and it runs offline (the app shell is
+cached on first load). Everything stays on-device — there's no server or account.
 
 ## Running it
 
@@ -74,10 +99,11 @@ autoplay policy).
 
 | File            | Responsibility |
 | --------------- | -------------- |
-| `js/theory.js`  | Music-theory + voicing engine: chord/degree parsing, triad intervals, a close-voicing finder that places root/3rd/5th on three adjacent strings for any inversion anywhere on the neck, the "12 shapes" canonical map, transposable (mode-aware) progressions and diatonic-key chords. |
+| `js/theory.js`  | Music-theory + voicing engine: chord/degree parsing, triad intervals, a close-voicing finder that places root/3rd/5th on three adjacent strings for any inversion anywhere on the neck, the "12 shapes" canonical map, tunings, transposable (mode-aware) progressions and diatonic-key chords. |
 | `js/audio.js`   | Tiny Web Audio synth — plucked-tone notes, strum/arpeggio, metronome click. |
-| `js/app.js`     | State, SVG fretboard rendering, transport, voice control, and all UI wiring for the three tabs. |
+| `js/app.js`     | State, SVG fretboard rendering (incl. left-handed mirror + ghost cue), transport, quiz, voice control, persistence, share links, and UI wiring for all four tabs. |
 | `index.html` / `css/style.css` | Markup and the warm light theme (system serif for chord names, no external fonts). |
+| `manifest.webmanifest` / `sw.js` / `icons/` | PWA manifest, offline service worker and app icons. |
 
 ### The voicing finder
 

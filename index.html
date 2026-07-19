@@ -4,9 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Guitar Triad Trainer</title>
-  <meta name="description" content="Practice CAGED guitar triads in real chord progressions — with a chord explorer, custom loops and voice controls." />
+  <meta name="description" content="Practice CAGED guitar triads in real chord progressions — with a chord explorer, custom loops, a quiz and voice controls." />
+  <meta name="theme-color" content="#ece6d9" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
 </head>
 <body>
   <header class="app-header">
@@ -24,6 +27,7 @@
       <button class="tab is-active" data-tab="trainer" role="tab">Practice</button>
       <button class="tab" data-tab="explorer" role="tab">Explore</button>
       <button class="tab" data-tab="custom" role="tab">Custom</button>
+      <button class="tab" data-tab="quiz" role="tab">Quiz</button>
     </nav>
   </header>
 
@@ -114,6 +118,7 @@
         <label class="switch"><input type="checkbox" id="chkMetro" /> Metronome</label>
         <label class="switch"><input type="checkbox" id="chkArp" checked /> Arpeggiate</label>
         <label class="switch"><input type="checkbox" id="chkLabels" checked /> Note names</label>
+        <label class="switch"><input type="checkbox" id="chkNext" checked /> Show next shape</label>
       </div>
     </section>
 
@@ -187,12 +192,60 @@
       <div id="diatonicPalette" class="palette"></div>
 
       <button id="btnPracticeCustom" class="cta">Practice this loop →</button>
+
+      <div class="saved-loops">
+        <div class="sl-head">
+          <span class="eyebrow">Saved loops</span>
+          <button id="btnSaveLoop" class="pill-btn">＋ Save current</button>
+        </div>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section id="panel-quiz" class="panel card is-hidden">
+      <div class="quiz-head">
+        <div class="ph-left">
+          <span class="eyebrow">Practice quiz</span>
+          <span class="practice-name" id="quizTitle">Name that triad</span>
+        </div>
+        <div class="quiz-score">
+          <div class="qs"><span class="qs-num" id="qStreak">0</span><span class="qs-lbl">Streak</span></div>
+          <div class="qs"><span class="qs-num" id="qBest">0</span><span class="qs-lbl">Best</span></div>
+          <div class="qs"><span class="qs-num" id="qAcc">—</span><span class="qs-lbl">Accuracy</span></div>
+        </div>
+      </div>
+
+      <div class="board-scroll">
+        <svg id="fbQuiz" class="fretboard" viewBox="0 0 960 240" preserveAspectRatio="xMinYMid meet" aria-label="Guitar fretboard"></svg>
+      </div>
+
+      <p class="quiz-prompt" id="quizPrompt">What triad is this?</p>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <div class="quiz-feedback" id="quizFeedback">&nbsp;</div>
+
+      <div class="quiz-controls">
+        <label class="switch"><input type="checkbox" id="qTestInv" /> Ask the inversion instead</label>
+        <button id="qSkip" class="pill-btn">Skip / new →</button>
+      </div>
     </section>
 
     <!-- ============ SHARED SETTINGS ============ -->
     <section class="panel settings">
-      <h2>Fretboard settings</h2>
+      <div class="settings-head">
+        <h2>Fretboard settings</h2>
+        <button id="btnShare" class="pill-btn">🔗 Share link</button>
+      </div>
       <div class="controls-grid">
+        <label>Tuning
+          <select id="selTuning"></select>
+        </label>
+        <label>Handed
+          <select id="selHand">
+            <option value="right">Right-handed</option>
+            <option value="left">Left-handed</option>
+          </select>
+        </label>
         <label>Capo
           <select id="selCapo"></select>
         </label>
@@ -203,6 +256,7 @@
           <input id="winLen" type="range" min="3" max="15" value="15" />
         </label>
       </div>
+      <div id="shareMsg" class="share-msg"></div>
     </section>
   </main>
 
@@ -213,5 +267,12 @@
   <script src="js/theory.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
