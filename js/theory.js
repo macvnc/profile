@@ -185,6 +185,27 @@
     return out;
   }
 
+  // One canonical shape per (string set × inversion) — the lowest compact
+  // position of each, at or above `minFret`. Gives the "12 shapes" neck map.
+  function canonicalVoicings(rootPc, quality, opts) {
+    opts = opts || {};
+    var minFret = opts.minFret || 0;
+    var maxFret = opts.maxFret == null ? 15 : opts.maxFret;
+    var out = [];
+    STRING_SETS.forEach(function (set) {
+      var byInv = { 0: null, 1: null, 2: null };
+      voicingsOnSet(rootPc, quality, set, { maxFret: maxFret }).forEach(function (v) {
+        if (v.minFret < minFret) return;
+        if (byInv[v.inversion] == null) byInv[v.inversion] = v; // lowest position wins
+      });
+      [0, 1, 2].forEach(function (inv) { if (byInv[inv]) out.push(byInv[inv]); });
+    });
+    out.sort(function (a, b) {
+      return (a.minFret + a.maxFret) - (b.minFret + b.maxFret) || a.set.localeCompare(b.set);
+    });
+    return out;
+  }
+
   // Pick the voicing on `set` closest to a target fret position — used to keep
   // a progression's shapes physically near one another.
   function nearestVoicing(rootPc, quality, set, targetFret, opts) {
@@ -225,7 +246,7 @@
   }
 
   var PROGRESSIONS = [
-    { id: "pop",      name: "Pop  ·  I–V–vi–IV",        mode: "major", defaultKey: "C",  degrees: ["I", "V", "vi", "IV"] },
+    { id: "pop",      name: "Axis of Awesome  ·  I–V–vi–IV", mode: "major", defaultKey: "C",  degrees: ["I", "V", "vi", "IV"] },
     { id: "doowop",   name: "50s / Doo-wop  ·  I–vi–IV–V", mode: "major", defaultKey: "C", degrees: ["I", "vi", "IV", "V"] },
     { id: "jazz",     name: "Jazz  ·  ii–V–I–vi",       mode: "major", defaultKey: "C",  degrees: ["ii", "V", "I", "vi"] },
     { id: "blues",    name: "12-bar Blues",             mode: "major", defaultKey: "A",  degrees: ["I", "I", "I", "I", "IV", "IV", "I", "I", "V", "IV", "I", "V"] },
@@ -252,6 +273,22 @@
   var KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   var MINOR_KEYS = ["Am", "Bbm", "Bm", "Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m"];
 
+  // The seven diatonic triads of a major key, for the custom-loop palette.
+  function diatonicChords(keyName) {
+    var keyPc = nameToPc(keyName);
+    var useFlats = !!FLAT_KEYS[keyName];
+    var specs = [
+      { deg: "I", q: "maj" }, { deg: "ii", q: "min" }, { deg: "iii", q: "min" },
+      { deg: "IV", q: "maj" }, { deg: "V", q: "maj" }, { deg: "vi", q: "min" },
+      { deg: "vii°", q: "dim" }
+    ];
+    var semis = [0, 2, 4, 5, 7, 9, 11];
+    return specs.map(function (s, i) {
+      var pc = mod12(keyPc + semis[i]);
+      return { pc: pc, quality: s.q, degree: s.deg, name: chordDisplayName(pc, s.q, useFlats) };
+    });
+  }
+
   global.Theory = {
     STRINGS: STRINGS,
     STRING_SETS: STRING_SETS,
@@ -270,8 +307,10 @@
     findVoicing: findVoicing,
     voicingsOnSet: voicingsOnSet,
     allVoicings: allVoicings,
+    canonicalVoicings: canonicalVoicings,
     nearestVoicing: nearestVoicing,
     buildProgression: buildProgression,
+    diatonicChords: diatonicChords,
     isFlatKey: function (k) { return !!FLAT_KEYS[k]; }
   };
 })(typeof window !== "undefined" ? window : this);

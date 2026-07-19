@@ -3,11 +3,12 @@
 A self-contained web app for practicing **CAGED guitar triads** all over the
 fretboard. It turns chord progressions into repeatable triad drills and lets you
 map any single chord across the neck — a web clone of the
-[Guitar Triad Trainer](https://guitartriadtrainer.com/) concept.
+[Guitar Triad Trainer](https://guitartriadtrainer.com/) iOS app, matching its
+warm editorial look and its Practice / Explore / Custom flow.
 
 No build step, no dependencies, no account. Just open `index.html`.
 
-![Trainer](screenshots/trainer.png)
+![Practice](screenshots/trainer.png)
 
 ## What it does
 
@@ -16,23 +17,39 @@ adjacent strings. The same triad has three shapes (inversions) on each string
 set, and those shapes tile up and down the neck. This trainer helps you learn to
 see and grab them in real time.
 
-### Trainer tab
+### Practice tab
 - Pick a **progression** and the current chord's nearest playable triad is drawn
-  on the fretboard, with the **next** chord previewed.
+  on the fretboard, with a **Now & next** header showing the current chord + its
+  inversion and the next chord + its inversion.
 - **Auto (stay close)** keeps each shape physically near the previous one, so a
   progression feels connected instead of jumping around the neck.
 - Transport: **step** manually (`◀ ▶` buttons or arrow keys), **loop at a BPM**
   (`Space` to play/pause), optional **metronome** and **arpeggiate** playback.
-- Built-in progressions: Pop (I–V–vi–IV), 50s/Doo-wop, Jazz (ii–V–I–vi),
-  12-bar Blues, Andalusian, Pachelbel Canon, Pop-punk.
+- 🎤 **Voice control** — say *next*, *back*, *play* or *stop* to drive the loop
+  hands-free while you play with both hands (uses the Web Speech API where
+  available; the button hides if the browser doesn't support it).
+- **All triads →** jumps straight to the Explorer for the current chord.
+- Built-in progressions: Axis of Awesome (I–V–vi–IV), 50s/Doo-wop, Jazz
+  (ii–V–I–vi), 12-bar Blues, Andalusian, Pachelbel Canon, Pop-punk.
 
-### Explorer tab
-- Choose a root + quality and **every triad shape** for that chord is drawn on
-  the neck at once. Tap a card to spotlight one shape and hear it.
+### Explore tab
+- Choose a root (note grid) + quality (Major / Minor / Dim / Aug) and **every
+  triad shape** for that chord is drawn on the neck at once — the "12 shapes"
+  map (4 string sets × 3 inversions).
+- A **Shape X of N** stepper (‹ › or arrow keys) walks through them; the
+  spotlighted shape is highlighted and played, the rest dimmed. Tap any shape
+  on the neck to select it.
 
-![Explorer](screenshots/explorer.png)
+![Explore](screenshots/explorer.png)
 
-### Settings (both tabs)
+### Custom tab
+- **Make any loop a workout** — build your own progression from numbered chord
+  slots, tapping chords from the key's **diatonic palette** (I ii iii IV V vi
+  vii°). Hit **Practice this loop** to drill it in the Practice tab.
+
+![Custom](screenshots/custom.png)
+
+### Settings (all tabs)
 - **Transpose** to any key.
 - **Capo** — restricts shapes to at/above the capo, drawn as a bar on the neck.
 - **Practice window** — pick a fret start + width to focus your study; frets
@@ -57,10 +74,10 @@ autoplay policy).
 
 | File            | Responsibility |
 | --------------- | -------------- |
-| `js/theory.js`  | Music-theory + voicing engine: chord/degree parsing, triad intervals, and a close-voicing finder that places root/3rd/5th on three adjacent strings for any inversion, anywhere on the neck. Also builds transposable progressions (mode-aware for minor keys). |
+| `js/theory.js`  | Music-theory + voicing engine: chord/degree parsing, triad intervals, a close-voicing finder that places root/3rd/5th on three adjacent strings for any inversion anywhere on the neck, the "12 shapes" canonical map, transposable (mode-aware) progressions and diatonic-key chords. |
 | `js/audio.js`   | Tiny Web Audio synth — plucked-tone notes, strum/arpeggio, metronome click. |
-| `js/app.js`     | State, SVG fretboard rendering, transport, and all UI wiring. |
-| `index.html` / `css/style.css` | Markup and dark theme. |
+| `js/app.js`     | State, SVG fretboard rendering, transport, voice control, and all UI wiring for the three tabs. |
+| `index.html` / `css/style.css` | Markup and the warm light theme (system serif for chord names, no external fonts). |
 
 ### The voicing finder
 

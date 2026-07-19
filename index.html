@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Guitar Triad Trainer</title>
-  <meta name="description" content="Practice CAGED guitar triads across the fretboard with progression drills and a chord explorer." />
+  <meta name="description" content="Practice CAGED guitar triads in real chord progressions — with a chord explorer, custom loops and voice controls." />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E" />
 </head>
@@ -12,22 +12,49 @@
   <header class="app-header">
     <div class="brand">
       <span class="brand-mark">🎸</span>
-      <div>
-        <h1>Guitar Triad Trainer</h1>
-        <p class="tagline">CAGED triad drills across the neck — progressions &amp; chord explorer</p>
+      <div class="brand-text">
+        <div class="brand-row">
+          <h1>Guitar Triad Trainer</h1>
+          <span class="eyebrow dot">Guided triad practice</span>
+        </div>
+        <p class="tagline">Practice triads in real progressions across the neck</p>
       </div>
     </div>
     <nav class="tabs" role="tablist">
-      <button class="tab is-active" data-tab="trainer" role="tab">Trainer</button>
-      <button class="tab" data-tab="explorer" role="tab">Explorer</button>
+      <button class="tab is-active" data-tab="trainer" role="tab">Practice</button>
+      <button class="tab" data-tab="explorer" role="tab">Explore</button>
+      <button class="tab" data-tab="custom" role="tab">Custom</button>
     </nav>
   </header>
 
   <main>
-    <!-- Fretboard -->
-    <section class="board-wrap">
+    <!-- ============ TRAINER ============ -->
+    <section id="panel-trainer" class="panel card">
+      <div class="practice-head">
+        <div class="ph-left">
+          <span class="eyebrow">Practice</span>
+          <span class="practice-name" id="practiceName">Axis of Awesome</span>
+        </div>
+        <button id="btnAllTriads" class="pill-btn">All triads →</button>
+      </div>
+
+      <span class="eyebrow section-eyebrow">Now &amp; next</span>
+      <div class="nownext">
+        <div class="nn-block">
+          <span class="nn-label">Current</span>
+          <span class="nn-chord" id="nnCurrent">—</span>
+          <span class="nn-inv" id="nnCurrentInv">&nbsp;</span>
+        </div>
+        <div class="nn-div"></div>
+        <div class="nn-block nn-right">
+          <span class="nn-label">Next</span>
+          <span class="nn-chord" id="nnNext">—</span>
+          <span class="nn-inv" id="nnNextInv">&nbsp;</span>
+        </div>
+      </div>
+
       <div class="board-head">
-        <div id="chordTitle" class="chord-title">—</div>
+        <span class="eyebrow section-eyebrow">Fretboard</span>
         <div class="legend">
           <span class="chip role-r"><i></i>Root</span>
           <span class="chip role-3"><i></i>3rd</span>
@@ -35,22 +62,23 @@
         </div>
       </div>
       <div class="board-scroll">
-        <svg id="fretboard" viewBox="0 0 960 260" preserveAspectRatio="xMinYMid meet" aria-label="Guitar fretboard"></svg>
+        <svg id="fbTrainer" class="fretboard" viewBox="0 0 960 240" preserveAspectRatio="xMinYMid meet" aria-label="Guitar fretboard"></svg>
       </div>
-      <div id="shapeInfo" class="shape-info"></div>
-    </section>
+      <div id="trainerShapeInfo" class="shape-info"></div>
 
-    <!-- Trainer panel -->
-    <section id="panel-trainer" class="panel">
       <div class="progression" id="progStrip"></div>
 
       <div class="transport">
-        <button id="btnPrev" class="tbtn" title="Previous chord">⏮</button>
-        <button id="btnPlay" class="tbtn tbtn-primary" title="Play / pause">▶</button>
-        <button id="btnNext" class="tbtn" title="Next chord">⏭</button>
+        <button id="btnPrev" class="tbtn" title="Previous chord (←)">⏮</button>
+        <button id="btnPlay" class="tbtn tbtn-primary" title="Play / pause (space)">▶</button>
+        <button id="btnNext" class="tbtn" title="Next chord (→)">⏭</button>
         <button id="btnStrum" class="tbtn" title="Hear this triad">🔊</button>
+        <button id="btnVoice" class="tbtn tbtn-voice" title="Voice control: say next, back, play, stop">🎤</button>
+        <span id="voiceStatus" class="voice-status"></span>
       </div>
+    </section>
 
+    <section class="panel controls-card">
       <div class="controls-grid">
         <label>Progression
           <select id="selProg"></select>
@@ -82,7 +110,6 @@
           </select>
         </label>
       </div>
-
       <div class="toggles">
         <label class="switch"><input type="checkbox" id="chkMetro" /> Metronome</label>
         <label class="switch"><input type="checkbox" id="chkArp" checked /> Arpeggiate</label>
@@ -90,20 +117,42 @@
       </div>
     </section>
 
-    <!-- Explorer panel -->
-    <section id="panel-explorer" class="panel is-hidden">
-      <div class="controls-grid">
-        <label>Root
-          <select id="expRoot"></select>
-        </label>
-        <label>Quality
-          <select id="expQuality">
-            <option value="maj">Major</option>
-            <option value="min">Minor</option>
-            <option value="dim">Diminished</option>
-            <option value="aug">Augmented</option>
-          </select>
-        </label>
+    <!-- ============ EXPLORER ============ -->
+    <section id="panel-explorer" class="panel card is-hidden">
+      <div class="explore-head">
+        <span class="explore-title" id="expTitle">C major</span>
+        <span class="explore-sub" id="expSub">12 shapes across the neck</span>
+      </div>
+
+      <div class="map-head">
+        <span class="eyebrow section-eyebrow">Triad map</span>
+        <div class="stepper">
+          <button id="expStepPrev" class="step-btn" title="Previous shape">‹</button>
+          <div class="stepper-label">
+            <span id="expShapeNo">Shape 1 of 12</span>
+            <span id="expShapeInv" class="mono-sub">—</span>
+          </div>
+          <button id="expStepNext" class="step-btn" title="Next shape">›</button>
+        </div>
+      </div>
+      <div class="board-scroll">
+        <svg id="fbExplorer" class="fretboard" viewBox="0 0 960 240" preserveAspectRatio="xMinYMid meet" aria-label="Guitar fretboard"></svg>
+      </div>
+      <div class="legend legend-center">
+        <span class="chip role-r"><i></i>Root</span>
+        <span class="chip role-3"><i></i>3rd</span>
+        <span class="chip role-5"><i></i>5th</span>
+      </div>
+
+      <div class="qual-toggle" id="expQualToggle">
+        <button data-q="maj" class="is-active">Major</button>
+        <button data-q="min">Minor</button>
+        <button data-q="dim">Dim</button>
+        <button data-q="aug">Aug</button>
+      </div>
+      <div class="note-grid" id="noteGrid"></div>
+
+      <div class="controls-grid explorer-filters">
         <label>String set
           <select id="expSet"><option value="all">All sets</option></select>
         </label>
@@ -116,11 +165,31 @@
           </select>
         </label>
       </div>
-      <p class="hint">Every triad shape for this chord is drawn on the neck. Tap a card to spotlight one shape and hear it.</p>
-      <div id="shapeList" class="shape-list"></div>
     </section>
 
-    <!-- Shared settings -->
+    <!-- ============ CUSTOM ============ -->
+    <section id="panel-custom" class="panel card is-hidden">
+      <div class="practice-head">
+        <div class="ph-left">
+          <span class="eyebrow">New practice</span>
+          <span class="practice-name">Make any loop a workout</span>
+        </div>
+      </div>
+      <p class="hint">Choose your chords, set the tempo and practice the loop as connected triad shapes.</p>
+
+      <div id="customSlots" class="custom-slots"></div>
+
+      <div class="custom-key">
+        <span class="key-tag">Key</span>
+        <select id="customKey"></select>
+        <span class="custom-hint">tap to add a diatonic chord ↓</span>
+      </div>
+      <div id="diatonicPalette" class="palette"></div>
+
+      <button id="btnPracticeCustom" class="cta">Practice this loop →</button>
+    </section>
+
+    <!-- ============ SHARED SETTINGS ============ -->
     <section class="panel settings">
       <h2>Fretboard settings</h2>
       <div class="controls-grid">
@@ -138,7 +207,7 @@
   </main>
 
   <footer class="app-footer">
-    <span>Standard tuning · triads = root · 3rd · 5th on three adjacent strings.</span>
+    <span>Standard tuning · a triad is root · 3rd · 5th on three adjacent strings · no account, all in your browser.</span>
   </footer>
 
   <script src="js/theory.js"></script>
