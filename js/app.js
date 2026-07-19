@@ -174,6 +174,24 @@
       var lab = svgEl("text", { x: MX(22), y: stringY(s), class: "string-label" }); lab.textContent = T.STRINGS[s].label; svg.appendChild(lab);
     }
 
+    // interactive position hotspots (transparent; sit under the note dots)
+    function bindPos(elm, s, f) {
+      var pc = T.mod12(T.STRINGS[s].open + f);
+      if (opts.onPosEnter) elm.addEventListener("mouseenter", function () { opts.onPosEnter(pc, s, f, elm); });
+      if (opts.onPosLeave) elm.addEventListener("mouseleave", function () { opts.onPosLeave(); });
+      if (opts.onPosClick) elm.addEventListener("click", function () { opts.onPosClick(pc, s, f, elm); });
+    }
+    if (opts.onPosEnter || opts.onPosClick) {
+      for (var hs = 0; hs < 6; hs++) {
+        for (var hf = 0; hf <= FRETS; hf++) {
+          var hx = hf === 0 ? RX(GEO.padL - fretW(), fretW()) : RX(fretLineX(hf - 1), fretW());
+          var rect = svgEl("rect", { x: hx, y: stringY(hs) - stringGap() / 2, width: fretW(), height: stringGap(), fill: "transparent", style: "cursor:pointer" });
+          bindPos(rect, hs, hf);
+          svg.appendChild(rect);
+        }
+      }
+    }
+
     // ghost (next) shape + connector
     if (opts.ghost && voicings[0]) {
       var a = centroid(voicings[0]), b = centroid(opts.ghost);
@@ -197,11 +215,73 @@
           var label = state.labels ? T.pcName(note.pc, useFlats) : T.TONE_LABELS[note.role];
           var tx = svgEl("text", { x: cx, y: cy, class: "dot-label" }); tx.textContent = label; g.appendChild(tx);
         }
-        if (opts.onPick) g.addEventListener("click", function () { opts.onPick(vi); });
+        if (opts.onPick || opts.onPosClick) g.addEventListener("click", function () { if (opts.onPick) opts.onPick(vi); if (opts.onPosClick) opts.onPosClick(note.pc, note.string, note.fret, g); });
+        if (opts.onPosEnter) g.addEventListener("mouseenter", function () { opts.onPosEnter(note.pc, note.string, note.fret, g); });
+        if (opts.onPosLeave) g.addEventListener("mouseleave", function () { opts.onPosLeave(); });
         svg.appendChild(g);
       });
     });
   }
+
+  // ---- position → triad suggestions ---------------------------------------
+  var tipEl = null;
+  function getTip() { if (!tipEl) { tipEl = el("div", { class: "pos-tip" }); document.body.appendChild(tipEl); } return tipEl; }
+  function posLabel(s, f) { return T.STRINGS[s].label + " string · " + (f === 0 ? "open" : "fret " + f); }
+  function roleLines(pc) {
+    var flats = currentUseFlats();
+    var list = T.triadsContaining(pc, ["maj", "min"]);
+    var labels = ["Root of", "3rd of", "5th of"];
+    return [0, 1, 2].map(function (role) {
+      var names = list.filter(function (t) { return t.role === role; }).map(function (t) { return T.chordDisplayName(t.rootPc, t.quality, t.quality === "min" || flats); });
+      return '<div class="tip-role"><b>' + labels[role] + '</b> ' + names.join(", ") + "</div>";
+    }).join("");
+  }
+  function showTip(pc, s, f, elm) {
+    var tip = getTip();
+    tip.innerHTML = '<div class="tip-note">' + T.pcName(pc, currentUseFlats()) + "</div>" + roleLines(pc);
+    var r = elm.getBoundingClientRect();
+    var x = Math.max(90, Math.min(window.innerWidth - 90, r.left + r.width / 2));
+    tip.style.left = x + "px";
+    tip.style.top = r.top + "px";
+    tip.style.transform = "translate(-50%, calc(-100% - 10px))";
+    tip.classList.add("show");
+  }
+  function hideTip() { if (tipEl) tipEl.classList.remove("show"); }
+
+  function suggestForNote(pc, s, f) {
+    var flats = currentUseFlats();
+    $("suggestNote").innerHTML = "The note at <b>" + posLabel(s, f) + "</b> is <b>" + T.pcName(pc, flats) + "</b> — it belongs to:";
+    var chips = $("suggestChips"); chips.innerHTML = "";
+    var list = T.triadsContaining(pc, ["maj", "min"]);
+    [{ r: 0, lbl: "as root", cls: "role-r" }, { r: 1, lbl: "as 3rd", cls: "role-3" }, { r: 2, lbl: "as 5th", cls: "role-5" }].forEach(function (role) {
+      var group = el("div", { class: "suggest-group" });
+      group.appendChild(el("span", { class: "suggest-role", html: role.lbl }));
+      list.filter(function (t) { return t.role === role.r; }).forEach(function (t) {
+        var b = el("button", { class: "suggest-chip " + role.cls });
+        b.textContent = T.chordDisplayName(t.rootPc, t.quality, t.quality === "min" || flats);
+        b.addEventListener("click", function () { loadSuggested(t.rootPc, t.quality, s, f); });
+        group.appendChild(b);
+      });
+      chips.appendChild(group);
+    });
+  }
+  function loadSuggested(rootPc, quality, s, f) {
+    state.expRoot = rootPc; state.expQuality = quality; state.expSet = "all"; state.expInv = "all"; state.expSelected = 0;
+    $("expSet").value = "all"; $("expInv").value = "all";
+    document.querySelectorAll("#expQualToggle button").forEach(function (b) { b.classList.toggle("is-active", b.dataset.q === quality); });
+    buildNoteGrid(); updateExplorer(false);
+    var idx = -1;
+    for (var i = 0; i < state.expVoicings.length; i++) {
+      if (state.expVoicings[i].notes.some(function (n) { return n.string === s && n.fret === f; })) { idx = i; break; }
+    }
+    if (idx >= 0) state.expSelected = idx;
+    updateExplorer(true);
+  }
+  var posHandlers = {
+    onPosEnter: function (pc, s, f, elm) { showTip(pc, s, f, elm); },
+    onPosLeave: hideTip,
+    onPosClick: function (pc, s, f) { hideTip(); suggestForNote(pc, s, f); }
+  };
 
   // ---- shared helpers ------------------------------------------------------
   function currentUseFlats() {
@@ -277,7 +357,8 @@
 
     renderFretboard($("fbTrainer"), v ? [v] : [], {
       selectedIdx: 0, watermark: T.pcName(chord.pc, prog.useFlats),
-      ghost: (state.showNext && nv && v && nv !== v) ? nv : null
+      ghost: (state.showNext && nv && v && nv !== v) ? nv : null,
+      onPosEnter: posHandlers.onPosEnter, onPosLeave: posHandlers.onPosLeave
     });
     renderProgStrip();
     if (playSound && v) playVoicing(v);
@@ -334,12 +415,17 @@
 
     function pick(idx) {
       state.expSelected = idx;
-      renderFretboard($("fbExplorer"), state.expVoicings, { selectedIdx: idx, onPick: pick, watermark: T.pcName(state.expRoot, useFlats) });
+      renderFretboard($("fbExplorer"), state.expVoicings, expOpts(idx, pick));
       $("expShapeNo").textContent = "Shape " + (idx + 1) + " of " + state.expVoicings.length;
       $("expShapeInv").textContent = T.INVERSIONS[state.expVoicings[idx].inversion].name.toLowerCase();
       if (state.expVoicings[idx]) playVoicing(state.expVoicings[idx]);
     }
-    renderFretboard($("fbExplorer"), all, { selectedIdx: state.expSelected, onPick: all.length ? pick : null, watermark: T.pcName(state.expRoot, useFlats) });
+    function expOpts(idx, cb) {
+      var o = { selectedIdx: idx, onPick: cb, watermark: T.pcName(state.expRoot, useFlats) };
+      o.onPosEnter = posHandlers.onPosEnter; o.onPosLeave = posHandlers.onPosLeave; o.onPosClick = posHandlers.onPosClick;
+      return o;
+    }
+    renderFretboard($("fbExplorer"), all, expOpts(state.expSelected, all.length ? pick : null));
     if (playSel && sel) playVoicing(sel);
     saveState();
   }

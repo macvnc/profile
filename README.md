@@ -40,6 +40,11 @@ see and grab them in real time.
 - A **Shape X of N** stepper (‹ › or arrow keys) walks through them; the
   spotlighted shape is highlighted and played, the rest dimmed. Tap any shape
   on the neck to select it.
+- **Triads at a position** — hover any fret to see the note and which chords it
+  belongs to (its role as root / 3rd / 5th). Click a fret and the panel lists
+  every triad that contains that note, grouped by role; tap one to jump to its
+  shapes on the neck — the shape using that exact note is spotlighted. (Hovering
+  the Practice board shows the same note-role tooltip.)
 
 ![Explore](screenshots/explorer.png)
 

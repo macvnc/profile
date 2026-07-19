@@ -192,6 +192,30 @@ input[type="range"] { width: 100%; accent-color: var(--green); margin-top: 8px; 
 .note-btn.is-active { background: var(--amber); border-color: var(--amber); color: #fff; }
 .explorer-filters { margin-top: 4px; }
 
+/* Position → triad suggestions */
+.suggest { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 2px; margin-bottom: 16px; }
+.suggest-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.suggest-note { font-size: 13px; color: var(--muted); }
+.suggest-note b { color: var(--ink); font-family: var(--serif); font-weight: 600; }
+.suggest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggest-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.suggest-role { font: 700 10px var(--sans); letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.suggest-chip { appearance: none; border: 1.5px solid var(--line-strong); background: var(--card); border-radius: 999px; padding: 6px 13px; cursor: pointer; font-family: var(--serif); font-size: 15px; font-weight: 600; transition: background .12s, border-color .12s, color .12s; }
+.suggest-chip:hover { background: #f0ebdf; }
+.suggest-chip.role-r { border-color: var(--amber); }
+.suggest-chip.role-3 { border-color: var(--teal); }
+.suggest-chip.role-5 { border-color: var(--blue); }
+.suggest-chip.role-r:hover { background: var(--amber); color: #fff; }
+.suggest-chip.role-3:hover { background: var(--teal); color: #fff; }
+.suggest-chip.role-5:hover { background: var(--blue); color: #fff; }
+
+/* Fretboard position tooltip */
+.pos-tip { position: fixed; z-index: 50; pointer-events: none; background: #2c2a24; color: #f6f2e8; font: 500 12px var(--sans); padding: 7px 10px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.28); max-width: 240px; opacity: 0; transform: translate(-50%, -8px); transition: opacity .1s; }
+.pos-tip.show { opacity: 1; }
+.pos-tip b { color: #fff; font-weight: 700; }
+.pos-tip .tip-note { font-family: var(--serif); font-size: 15px; font-weight: 600; }
+.pos-tip .tip-role { color: #c9c2b0; }
+
 /* Custom builder */
 .custom-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .slot { position: relative; background: var(--card-2); border: 1.5px solid var(--line-strong); border-radius: 12px; padding: 12px 10px; text-align: center; }

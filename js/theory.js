@@ -288,6 +288,19 @@
   var KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
   var MINOR_KEYS = ["Am", "Bbm", "Bm", "Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m"];
 
+  // Every triad (of the given qualities) that contains pitch class `pc`,
+  // tagged with the role `pc` plays in it (0 root, 1 third, 2 fifth).
+  function triadsContaining(pc, qualities) {
+    qualities = qualities || ["maj", "min"];
+    var out = [];
+    qualities.forEach(function (q) {
+      QUALITIES[q].intervals.forEach(function (interval, role) {
+        out.push({ rootPc: mod12(pc - interval), quality: q, role: role });
+      });
+    });
+    return out;
+  }
+
   // The seven diatonic triads of a major key, for the custom-loop palette.
   function diatonicChords(keyName) {
     var keyPc = nameToPc(keyName);
@@ -328,6 +341,7 @@
     nearestVoicing: nearestVoicing,
     buildProgression: buildProgression,
     diatonicChords: diatonicChords,
+    triadsContaining: triadsContaining,
     isFlatKey: function (k) { return !!FLAT_KEYS[k]; }
   };
 })(typeof window !== "undefined" ? window : this);
